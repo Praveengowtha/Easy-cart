@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="EasyCart - Your one-stop online shopping destination. Shop electronics, fashion, home goods, and more with fast delivery and great deals."/>
+  <title>EasyCart - Shop Smart, Shop Easy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="loading-content">
+    <div class="loading-ring-wrap">
+      <svg class="loading-ring" viewBox="0 0 120 120">
+        <circle class="ring-track" cx="60" cy="60" r="52"/>
+        <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="loading-logo">
+        <span class="logo-easy">Easy</span><span class="logo-cart">Cart</span>
+        <div class="logo-underline"></div>
+      </div>
+    </div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+    <div class="loading-text" id="loadingText">Loading amazing deals...</div>
+    <div class="loading-tips" id="loadingTip">✨ Tip: Add items to your wishlist to track price drops</div>
+    <div class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Main App -->
+<div id="app" class="app hidden">
+
+  <!-- Header -->
+  <header class="header" id="mainHeader">
+    <div class="header-top">
+      <div class="header-logo" onclick="showPage('home')">
+        <span class="logo-easy">Easy</span><span class="logo-cart">Cart</span>
+        <div class="logo-tag">Shop Smart</div>
+      </div>
+
+      <div class="header-search">
+        <div class="search-category-select">
+          <select id="searchCategory" onchange="filterBySearchCategory()">
+            <option value="all">All</option>
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+            <option value="home">Home & Kitchen</option>
+            <option value="sports">Sports</option>
+            <option value="beauty">Beauty</option>
+            <option value="books">Books</option>
+            <option value="toys">Toys</option>
+            <option value="grocery">Grocery</option>
+            <option value="automotive">Automotive</option>
+            <option value="furniture">Furniture</option>
+          </select>
+        </div>
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search for products, brands and more..." oninput="handleSearch()" onkeydown="handleSearchKeydown(event)"/>
+          <div id="searchSuggestions" class="search-suggestions hidden"></div>
+        </div>
+        <button class="search-btn" onclick="performSearch()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-action login-action" id="loginActionBtn" onclick="handleLoginActionClick()" title="Login">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span class="action-label" id="loginActionLabel">Login</span>
+        </div>
+        <div class="header-action" onclick="showPage('account')" title="Account">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="action-label">Account</span>
+        </div>
+        <div class="header-action" onclick="showPage('orders')" title="Orders">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="action-label">Orders</span>
+        </div>
+        <div class="header-action wishlist-action" onclick="showPage('wishlist')" title="Wishlist">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="wishlist-badge" id="wishlistBadge">0</span>
+          <span class="action-label">Wishlist</span>
+        </div>
+        <div class="header-action cart-action" onclick="showPage('cart')" title="Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+          <span class="action-label">Cart</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="header-nav">
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#" onclick="showPage('home')" class="nav-link">Home</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('electronics')" class="nav-link">Electronics</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('fashion')" class="nav-link">Fashion</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('home')" class="nav-link">Home & Kitchen</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('sports')" class="nav-link">Sports</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('beauty')" class="nav-link">Beauty</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('books')" class="nav-link">Books</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('toys')" class="nav-link">Toys</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('grocery')" class="nav-link">Grocery</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('automotive')" class="nav-link">Automotive</a></li>
+        <li class="nav-item"><a href="#" onclick="filterCategory('furniture')" class="nav-link">Furniture</a></li>
+        <li class="nav-item deals-link"><a href="#" onclick="showDeals()" class="nav-link">🔥 Today's Deals</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Pages Container -->
+  <main class="main-content">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+
+      <!-- Hero Slider -->
+      <section class="hero-section">
+        <div class="hero-slider" id="heroSlider">
+          <div class="hero-slide active" style="background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);">
+            <div class="slide-content">
+              <div class="slide-badge">🔥 Hot Deal</div>
+              <h1 class="slide-title">Next-Gen Electronics</h1>
+              <p class="slide-subtitle">Discover the latest in tech — up to 60% off on smartphones, laptops & more</p>
+              <div class="slide-price">Starting from <strong>₹999</strong></div>
+              <button class="slide-btn" onclick="filterCategory('electronics')">Shop Now →</button>
+            </div>
+            <div class="slide-visual">
+              <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600&auto=format&fit=crop" alt="Electronics" loading="eager"/>
+            </div>
+          </div>
+          <div class="hero-slide" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+            <div class="slide-content">
+              <div class="slide-badge">🌟 New Arrivals</div>
+              <h1 class="slide-title">Fashion Forward</h1>
+              <p class="slide-subtitle">Trendy styles for every occasion — clothing, footwear & accessories</p>
+              <div class="slide-price">Starting from <strong>₹299</strong></div>
+              <button class="slide-btn" onclick="filterCategory('fashion')">Explore Now →</button>
+            </div>
+            <div class="slide-visual">
+              <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&auto=format&fit=crop" alt="Fashion" loading="lazy"/>
+            </div>
+          </div>
+          <div class="hero-slide" style="background: linear-gradient(135deg, #fc5c7d, #6a3093);">
+            <div class="slide-content">
+              <div class="slide-badge">💎 Premium</div>
+              <h1 class="slide-title">Home & Living</h1>
+              <p class="slide-subtitle">Transform your space with our curated home décor & kitchen collection</p>
+              <div class="slide-price">Starting from <strong>₹499</strong></div>
+              <button class="slide-btn" onclick="filterCategory('home')">Discover More →</button>
+            </div>
+            <div class="slide-visual">
+              <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&auto=format&fit=crop" alt="Home" loading="lazy"/>
+            </div>
+          </div>
+          <div class="hero-slide" style="background: linear-gradient(135deg, #f7971e, #ffd200);">
+            <div class="slide-content">
+              <div class="slide-badge">⚡ Flash Sale</div>
+              <h1 class="slide-title">Sports & Fitness</h1>
+              <p class="slide-subtitle">Gear up for an active lifestyle — sports equipment at unbeatable prices</p>
+              <div class="slide-price">Starting from <strong>₹199</strong></div>
+              <button class="slide-btn dark-btn" onclick="filterCategory('sports')">Get Active →</button>
+            </div>
+            <div class="slide-visual">
+              <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&auto=format&fit=crop" alt="Sports" loading="lazy"/>
+            </div>
+          </div>
+        </div>
+        <div class="slider-controls">
+          <button class="slider-prev" onclick="prevSlide()">&#8249;</button>
+          <div class="slider-dots" id="sliderDots"></div>
+          <button class="slider-next" onclick="nextSlide()">&#8250;</button>
+        </div>
+      </section>
+
+      <!-- Offer Banners -->
+      <section class="offer-banners container">
+        <div class="offer-card" onclick="filterCategory('electronics')">
+          <div class="offer-icon">⚡</div>
+          <div class="offer-info">
+            <span class="offer-title">Electronics</span>
+            <span class="offer-sub">Up to 60% off</span>
+          </div>
+        </div>
+        <div class="offer-card" onclick="filterCategory('fashion')">
+          <div class="offer-icon">👗</div>
+          <div class="offer-info">
+            <span class="offer-title">Fashion</span>
+            <span class="offer-sub">Min 40% off</span>
+          </div>
+        </div>
+        <div class="offer-card" onclick="filterCategory('grocery')">
+          <div class="offer-icon">🛒</div>
+          <div class="offer-info">
+            <span class="offer-title">Grocery</span>
+            <span class="offer-sub">Fresh & Fast</span>
+          </div>
+        </div>
+        <div class="offer-card" onclick="filterCategory('beauty')">
+          <div class="offer-icon">✨</div>
+          <div class="offer-info">
+            <span class="offer-title">Beauty</span>
+            <span class="offer-sub">Top brands</span>
+          </div>
+        </div>
+        <div class="offer-card" onclick="showDeals()">
+          <div class="offer-icon">🔥</div>
+          <div class="offer-info">
+            <span class="offer-title">Flash Sale</span>
+            <span class="offer-sub">Limited time</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <section class="categories-section container">
+        <div class="section-header">
+          <h2 class="section-title">Shop by Category</h2>
+          <p class="section-subtitle">Explore our wide range of categories</p>
+        </div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </section>
+
+      <!-- Featured Products -->
+      <section class="products-section container">
+        <div class="section-header">
+          <h2 class="section-title">Featured Products</h2>
+          <div class="section-actions">
+            <button class="view-all-btn" onclick="showAllProducts()">View All</button>
+          </div>
+        </div>
+        <div class="products-grid" id="featuredProducts"></div>
+      </section>
+
+      <!-- Deal of the Day -->
+      <section class="deal-banner container">
+        <div class="deal-content">
+          <div class="deal-left">
+            <div class="deal-badge">⚡ DEAL OF THE DAY</div>
+            <h2 class="deal-title">Premium Wireless Headphones</h2>
+            <p class="deal-desc">Experience crystal-clear audio with 40-hour battery life</p>
+            <div class="deal-timer" id="dealTimer">
+              <div class="timer-block"><span id="dealHours">08</span><label>Hours</label></div>
+              <div class="timer-sep">:</div>
+              <div class="timer-block"><span id="dealMins">45</span><label>Mins</label></div>
+              <div class="timer-sep">:</div>
+              <div class="timer-block"><span id="dealSecs">30</span><label>Secs</label></div>
+            </div>
+            <div class="deal-price">
+              <span class="deal-current">₹2,499</span>
+              <span class="deal-original">₹7,999</span>
+              <span class="deal-discount">69% OFF</span>
+            </div>
+            <button class="deal-btn" onclick="addToCartById(5)">Add to Cart</button>
+          </div>
+          <div class="deal-right">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&auto=format&fit=crop" alt="Deal Headphones"/>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top Selling -->
+      <section class="products-section container">
+        <div class="section-header">
+          <h2 class="section-title">🏆 Top Selling</h2>
+          <div class="section-actions">
+            <div class="sort-tabs">
+              <button class="sort-tab active" onclick="sortProducts('popular', this)">Popular</button>
+              <button class="sort-tab" onclick="sortProducts('price-low', this)">Price ↑</button>
+              <button class="sort-tab" onclick="sortProducts('price-high', this)">Price ↓</button>
+              <button class="sort-tab" onclick="sortProducts('rating', this)">Rating</button>
+            </div>
+          </div>
+        </div>
+        <div class="products-grid" id="topSellingProducts"></div>
+      </section>
+
+      <!-- Newsletter -->
+      <section class="newsletter-section">
+        <div class="newsletter-content container">
+          <div class="newsletter-text">
+            <h2>Stay Updated with EasyCart</h2>
+            <p>Get exclusive deals, new arrivals & offers straight to your inbox</p>
+          </div>
+          <div class="newsletter-form">
+            <input type="email" id="newsletterEmail" placeholder="Enter your email address"/>
+            <button onclick="subscribeNewsletter()">Subscribe Now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="features-section container">
+        <div class="feature-card">
+          <div class="feature-icon">🚀</div>
+          <h3>Fast Delivery</h3>
+          <p>Express delivery in 2-3 business days</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Secure Payment</h3>
+          <p>100% secure transactions guaranteed</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">↩️</div>
+          <h3>Easy Returns</h3>
+          <p>30-day hassle-free return policy</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>24/7 Support</h3>
+          <p>Round the clock customer support</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎁</div>
+          <h3>Gift Cards</h3>
+          <p>Send gifts to your loved ones</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- PRODUCTS PAGE -->
+    <div id="page-products" class="page">
+      <div class="products-page-layout container">
+        <!-- Filters Sidebar -->
+        <aside class="filters-sidebar" id="filtersSidebar">
+          <div class="filter-header">
+            <h3>Filters</h3>
+            <button class="clear-filters-btn" onclick="clearFilters()">Clear All</button>
+          </div>
+
+          <div class="filter-group">
+            <h4 class="filter-group-title">Category</h4>
+            <div class="filter-options" id="categoryFilters"></div>
+          </div>
+
+          <div class="filter-group">
+            <h4 class="filter-group-title">Price Range</h4>
+            <div class="price-range">
+              <div class="price-inputs">
+                <input type="number" id="priceMin" placeholder="Min" oninput="applyPriceFilter()"/>
+                <span>to</span>
+                <input type="number" id="priceMax" placeholder="Max" oninput="applyPriceFilter()"/>
+              </div>
+              <input type="range" id="priceSlider" min="0" max="200000" value="200000" oninput="syncPriceSlider(this.value)" class="price-slider"/>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4 class="filter-group-title">Rating</h4>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" value="4" onchange="applyRatingFilter()"/> 4★ & above</label>
+              <label class="filter-option"><input type="checkbox" value="3" onchange="applyRatingFilter()"/> 3★ & above</label>
+              <label class="filter-option"><input type="checkbox" value="2" onchange="applyRatingFilter()"/> 2★ & above</label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4 class="filter-group-title">Discount</h4>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" value="50" onchange="applyDiscountFilter()"/> 50% or more</label>
+              <label class="filter-option"><input type="checkbox" value="40" onchange="applyDiscountFilter()"/> 40% or more</label>
+              <label class="filter-option"><input type="checkbox" value="30" onchange="applyDiscountFilter()"/> 30% or more</label>
+              <label class="filter-option"><input type="checkbox" value="10" onchange="applyDiscountFilter()"/> 10% or more</label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4 class="filter-group-title">Availability</h4>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" id="inStockFilter" onchange="applyAvailabilityFilter()"/> In Stock Only</label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Products Main Area -->
+        <div class="products-main">
+          <div class="products-toolbar">
+            <div class="products-count" id="productsCount"></div>
+            <div class="toolbar-right">
+              <div class="sort-select-wrap">
+                <label>Sort by:</label>
+                <select id="sortSelect" onchange="applySortFromSelect()">
+                  <option value="popular">Popularity</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="rating">Customer Rating</option>
+                  <option value="newest">Newest First</option>
+                  <option value="discount">Discount</option>
+                </select>
+              </div>
+              <div class="view-toggle">
+                <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid View">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+                </button>
+                <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List View">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="products-grid" id="productsGrid"></div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT DETAIL PAGE -->
+    <div id="page-product-detail" class="page">
+      <div class="product-detail-container container" id="productDetailContent"></div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div id="page-cart" class="page">
+      <div class="cart-container container">
+        <h1 class="page-title">Your Shopping Cart</h1>
+        <div class="cart-layout">
+          <div class="cart-items-section">
+            <div id="cartItems"></div>
+          </div>
+          <div class="cart-summary-section">
+            <div class="cart-summary" id="cartSummary"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHLIST PAGE -->
+    <div id="page-wishlist" class="page">
+      <div class="container">
+        <h1 class="page-title">My Wishlist</h1>
+        <div class="products-grid" id="wishlistGrid"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS PAGE -->
+    <div id="page-orders" class="page">
+      <div class="container">
+        <h1 class="page-title">My Orders</h1>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT PAGE -->
+    <div id="page-account" class="page">
+      <div class="account-container container">
+        <div class="account-sidebar">
+          <div class="account-avatar">
+            <div class="avatar-circle" id="accountAvatar">👤</div>
+            <button class="avatar-edit-btn" onclick="openAvatarPicker()" title="Change profile photo">✏️</button>
+            <div class="account-name" id="accountName">Guest User</div>
+            <div class="account-email" id="accountEmail">guest@easycart.com</div>
+          </div>
+          <ul class="account-menu">
+            <li class="acc-menu-item active" onclick="showAccountTab('profile', this)">👤 My Profile</li>
+            <li class="acc-menu-item" onclick="showAccountTab('addresses', this)">📍 Addresses</li>
+            <li class="acc-menu-item" onclick="showAccountTab('payments', this)">💳 Payments</li>
+            <li class="acc-menu-item" onclick="showAccountTab('notifications', this)">🔔 Notifications</li>
+          </ul>
+        </div>
+        <div class="account-content" id="accountContent"></div>
+      </div>
+    </div>
+
+    <!-- CHECKOUT PAGE -->
+    <div id="page-checkout" class="page">
+      <div class="checkout-container container">
+        <h1 class="page-title">Checkout</h1>
+        <div class="checkout-layout">
+          <div class="checkout-left">
+            <!-- Steps -->
+            <div class="checkout-steps">
+              <div class="step active" id="step1-indicator">
+                <div class="step-num">1</div>
+                <div class="step-label">Address</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step" id="step2-indicator">
+                <div class="step-num">2</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step" id="step3-indicator">
+                <div class="step-num">3</div>
+                <div class="step-label">Review</div>
+              </div>
+            </div>
+
+            <div id="checkoutStep1" class="checkout-step-content">
+              <h2>Delivery Address</h2>
+              <form class="checkout-form" onsubmit="return false">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>First Name*</label>
+                    <input type="text" id="firstName" placeholder="Enter first name" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Last Name*</label>
+                    <input type="text" id="lastName" placeholder="Enter last name" required/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Email Address*</label>
+                  <input type="email" id="checkoutEmail" placeholder="Enter email address" required/>
+                </div>
+                <div class="form-group">
+                  <label>Phone Number*</label>
+                  <input type="tel" id="phone" placeholder="Enter phone number" required/>
+                </div>
+                <div class="form-group">
+                  <label>Address Line 1*</label>
+                  <input type="text" id="address1" placeholder="House no, Building, Street" required/>
+                </div>
+                <div class="form-group">
+                  <label>Address Line 2</label>
+                  <input type="text" id="address2" placeholder="Area, Colony (Optional)"/>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>City*</label>
+                    <input type="text" id="city" placeholder="City" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>State*</label>
+                    <select id="state" required>
+                      <option value="">Select State</option>
+                      <option>Andhra Pradesh</option>
+                      <option>Assam</option>
+                      <option>Bihar</option>
+                      <option>Delhi</option>
+                      <option>Gujarat</option>
+                      <option>Karnataka</option>
+                      <option>Kerala</option>
+                      <option>Madhya Pradesh</option>
+                      <option>Maharashtra</option>
+                      <option>Punjab</option>
+                      <option>Rajasthan</option>
+                      <option>Tamil Nadu</option>
+                      <option>Telangana</option>
+                      <option>Uttar Pradesh</option>
+                      <option>West Bengal</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>PIN Code*</label>
+                  <input type="text" id="pincode" placeholder="6-digit PIN code" maxlength="6" required/>
+                </div>
+                <button class="checkout-next-btn" onclick="goToCheckoutStep(2)">Continue to Payment →</button>
+              </form>
+            </div>
+
+            <div id="checkoutStep2" class="checkout-step-content hidden">
+              <h2>Payment Method</h2>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="card" checked onchange="showPaymentForm(this.value)"/>
+                  <div class="payment-label">
+                    <span class="payment-icon">💳</span>
+                    <span>Credit / Debit Card</span>
+                  </div>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="upi" onchange="showPaymentForm(this.value)"/>
+                  <div class="payment-label">
+                    <span class="payment-icon">📱</span>
+                    <span>UPI Payment</span>
+                  </div>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="netbanking" onchange="showPaymentForm(this.value)"/>
+                  <div class="payment-label">
+                    <span class="payment-icon">🏦</span>
+                    <span>Net Banking</span>
+                  </div>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="cod" onchange="showPaymentForm(this.value)"/>
+                  <div class="payment-label">
+                    <span class="payment-icon">💵</span>
+                    <span>Cash on Delivery</span>
+                  </div>
+                </label>
+              </div>
+              <div id="paymentFormArea"></div>
+              <div class="checkout-nav-btns">
+                <button class="checkout-back-btn" onclick="goToCheckoutStep(1)">← Back</button>
+                <button class="checkout-next-btn" onclick="goToCheckoutStep(3)">Review Order →</button>
+              </div>
+            </div>
+
+            <div id="checkoutStep3" class="checkout-step-content hidden">
+              <h2>Review Your Order</h2>
+              <div id="orderReview"></div>
+              <div class="checkout-nav-btns">
+                <button class="checkout-back-btn" onclick="goToCheckoutStep(2)">← Back</button>
+                <button class="checkout-place-btn" onclick="placeOrder()">🎉 Place Order</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-right">
+            <div class="checkout-summary" id="checkoutSummary"></div>
+            <div class="checkout-secure">
+              <span>🔒 100% Secure Payment</span>
+              <span>📦 Free Delivery above ₹499</span>
+              <span>↩️ 30-Day Easy Returns</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER SUCCESS PAGE -->
+    <div id="page-order-success" class="page">
+      <div class="order-success-container container" id="orderSuccessContent"></div>
+    </div>
+
+    <!-- LOGIN / SIGNUP PAGE -->
+    <div id="page-login" class="page">
+      <div class="auth-page">
+        <div class="auth-bg">
+          <div class="auth-shape shape-1"></div>
+          <div class="auth-shape shape-2"></div>
+          <div class="auth-shape shape-3"></div>
+          <div class="auth-particles" id="authParticles"></div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-brand">
+            <span class="logo-easy">Easy</span><span class="logo-cart">Cart</span>
+            <div class="logo-underline"></div>
+          </div>
+
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Sign In</button>
+            <button class="auth-tab" id="authTabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+            <div class="auth-tab-slider" id="authTabSlider"></div>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form class="auth-form active" id="loginForm" onsubmit="return false">
+            <div class="auth-welcome">
+              <h2>Welcome back 👋</h2>
+              <p>Sign in to continue shopping with EasyCart</p>
+            </div>
+
+            <div class="auth-field">
+              <label>Email Address</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">📧</span>
+                <input type="email" id="loginEmail" placeholder="you@example.com" required/>
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label>Password</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔒</span>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required/>
+                <span class="auth-toggle-pass" onclick="togglePassword('loginPassword', this)">👁️</span>
+              </div>
+            </div>
+
+            <div class="auth-options">
+              <label class="auth-remember">
+                <input type="checkbox" id="rememberMe"/>
+                <span>Remember me</span>
+              </label>
+              <a href="#" class="auth-forgot" onclick="showToast('🔑 Password reset link sent (demo)','success')">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" onclick="handleLogin()">
+              <span>Sign In</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+
+            <div class="auth-divider"><span>or continue with</span></div>
+
+            <div class="auth-social">
+              <button type="button" class="auth-social-btn" onclick="socialLogin('Google')">
+                <span class="social-icon">🔴</span> Google
+              </button>
+              <button type="button" class="auth-social-btn" onclick="socialLogin('Facebook')">
+                <span class="social-icon">🔵</span> Facebook
+              </button>
+            </div>
+
+            <p class="auth-switch-text">New to EasyCart? <a href="#" onclick="switchAuthTab('signup')">Create an account</a></p>
+          </form>
+
+          <!-- SIGNUP FORM -->
+          <form class="auth-form" id="signupForm" onsubmit="return false">
+            <div class="auth-welcome">
+              <h2>Create your account ✨</h2>
+              <p>Join EasyCart and unlock exclusive deals</p>
+            </div>
+
+            <div class="form-row">
+              <div class="auth-field">
+                <label>First Name</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-icon">👤</span>
+                  <input type="text" id="signupFirstName" placeholder="First name" required/>
+                </div>
+              </div>
+              <div class="auth-field">
+                <label>Last Name</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-icon">👤</span>
+                  <input type="text" id="signupLastName" placeholder="Last name" required/>
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label>Email Address</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">📧</span>
+                <input type="email" id="signupEmail" placeholder="you@example.com" required/>
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label>Password</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔒</span>
+                <input type="password" id="signupPassword" placeholder="Create a password" required oninput="checkPasswordStrength(this.value)"/>
+                <span class="auth-toggle-pass" onclick="togglePassword('signupPassword', this)">👁️</span>
+              </div>
+              <div class="pass-strength-meter">
+                <div class="pass-strength-bar" id="passStrengthBar"></div>
+              </div>
+              <div class="pass-strength-label" id="passStrengthLabel"></div>
+            </div>
+
+            <label class="auth-remember terms-check">
+              <input type="checkbox" id="agreeTerms" required/>
+              <span>I agree to the <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a></span>
+            </label>
+
+            <button type="submit" class="auth-submit-btn" onclick="handleSignup()">
+              <span>Create Account</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+
+            <p class="auth-switch-text">Already have an account? <a href="#" onclick="switchAuthTab('login')">Sign in</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-top container">
+      <div class="footer-col">
+        <div class="footer-logo">
+          <span class="logo-easy">Easy</span><span class="logo-cart">Cart</span>
+        </div>
+        <p class="footer-desc">India's most trusted online shopping platform. We bring you the best deals from top brands across all categories.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="Facebook">📘</a>
+          <a href="#" class="social-link" title="Instagram">📸</a>
+          <a href="#" class="social-link" title="Twitter">🐦</a>
+          <a href="#" class="social-link" title="YouTube">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showAllProducts()">All Products</a></li>
+          <li><a href="#" onclick="showDeals()">Today's Deals</a></li>
+          <li><a href="#" onclick="showPage('cart')">My Cart</a></li>
+          <li><a href="#" onclick="showPage('orders')">My Orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Customer Service</h4>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Track Order</a></li>
+          <li><a href="#">Return Policy</a></li>
+          <li><a href="#">Shipping Info</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Our Policies</h4>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">Sitemap</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Contact Us</h4>
+        <div class="contact-info">
+          <p>📞 1800-123-4567</p>
+          <p>✉️ support@easycart.com</p>
+          <p>🕐 Mon-Sat 9AM - 9PM</p>
+        </div>
+        <div class="payment-icons">
+          <span class="pay-icon">VISA</span>
+          <span class="pay-icon">MC</span>
+          <span class="pay-icon">UPI</span>
+          <span class="pay-icon">COD</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 EasyCart. All rights reserved. | Designed with ❤️ for seamless shopping</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="modal-overlay hidden">
+  <div class="modal-box quick-view-box">
+    <button class="modal-close" onclick="closeModal('quickViewModal')">✕</button>
+    <div id="quickViewContent"></div>
+  </div>
+</div>
+
+<!-- Avatar Picker Modal -->
+<div id="avatarModal" class="modal-overlay hidden">
+  <div class="modal-box avatar-box">
+    <button class="modal-close" onclick="closeModal('avatarModal')">✕</button>
+    <h3 class="avatar-modal-title">Update Profile Photo</h3>
+    <p class="avatar-modal-sub">Choose a new picture for your account</p>
+
+    <div class="avatar-current-preview">
+      <div class="avatar-circle-lg" id="avatarPreview">👤</div>
+    </div>
+
+    <div class="avatar-options">
+      <label class="avatar-option-btn">
+        <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarFileSelect(event)" hidden/>
+        <span class="avatar-option-icon">📁</span>
+        <span>Choose from Device</span>
+      </label>
+      <button class="avatar-option-btn" onclick="toggleAvatarGallery()">
+        <span class="avatar-option-icon">🖼️</span>
+        <span>Choose from Gallery</span>
+      </button>
+    </div>
+
+    <div class="avatar-gallery hidden" id="avatarGallery"></div>
+
+    <div class="avatar-modal-actions">
+      <button class="avatar-remove-btn" onclick="removeAvatar()">Remove Photo</button>
+      <button class="avatar-save-btn" onclick="saveAvatar()">Save Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bill/Receipt Modal -->
+<div id="billModal" class="modal-overlay hidden">
+  <div class="modal-box bill-box">
+    <button class="modal-close" onclick="closeModal('billModal')">✕</button>
+    <div id="billContent"></div>
+    <div class="bill-actions">
+      <button class="bill-download-btn" onclick="downloadReceipt()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Receipt (PDF)
+      </button>
+      <button class="bill-print-btn" onclick="printReceipt()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print Receipt
+      </button>
+      <button class="bill-close-btn" onclick="closeModal('billModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Filter Toggle -->
+<button class="mobile-filter-btn" onclick="toggleMobileFilter()" id="mobileFilterBtn">
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+  Filters
+</button>
+
+<!-- Scroll to Top -->
+<button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" title="Back to top">↑</button>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
